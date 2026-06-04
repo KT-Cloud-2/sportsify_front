@@ -17,7 +17,19 @@ jobs:
           node-version: 20
           cache: npm
 
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+
       - run: npm ci
+
+      - name: Load env from SSM
+        run: |
+          echo "VITE_API_BASE_URL=$(aws ssm get-parameter --name /sportsify/front/VITE_API_BASE_URL --query Parameter.Value --output text)" >> .env.production
+          echo "VITE_WS_URL=$(aws ssm get-parameter --name /sportsify/front/VITE_WS_URL --query Parameter.Value --output text)" >> .env.production
+          echo "TOSS_PAYMENTS_SECRET_KEY=$(aws ssm get-parameter --name /sportsify/front/TOSS_PAYMENTS_SECRET_KEY --query Parameter.Value --output text)" >> .env.production
 
       - run: npm run build
 
