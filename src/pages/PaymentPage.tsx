@@ -63,7 +63,7 @@ export function PaymentPage() {
   const seatInfo = reservation.seats.map((s) => `${s.seatGrade} ${s.seatSection}`).join(', ')
 
   const handlePay = () => {
-    if (!accessToken) { setError('로그인이 필요합니다.'); return }
+    if (!accessToken) { navigate('/login', { replace: true }); return }
     setIsLoading(true)
     setError(null)
 
