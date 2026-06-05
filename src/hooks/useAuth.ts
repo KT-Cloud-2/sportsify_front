@@ -13,7 +13,7 @@ export const useAuth = () => {
       await logoutApi(refreshToken).catch(() => {})
     }
     clear()
-    navigate('/login')
+    navigate('/')
   }
 
   return { isAuthenticated, user, handleLogout }

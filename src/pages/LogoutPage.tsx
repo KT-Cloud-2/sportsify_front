@@ -1,16 +1,11 @@
 import { useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { useAuthStore } from '../store/auth'
-import { logout as logoutApi } from '../api/auth'
+import { useAuth } from '../hooks/useAuth'
 
 export function LogoutPage() {
-  const { refreshToken, clear } = useAuthStore()
-  const navigate = useNavigate()
+  const { handleLogout } = useAuth()
 
   useEffect(() => {
-    if (refreshToken) logoutApi(refreshToken).catch(() => {})
-    clear()
-    navigate('/', { replace: true })
+    handleLogout()
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   return null
