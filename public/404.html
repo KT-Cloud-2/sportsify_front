@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <style>
+    body { margin: 0; background: #0d1117; display: flex; align-items: center; justify-content: center; min-height: 100vh; font-family: sans-serif; }
+    .box { text-align: center; color: #8b949e; }
+    .title { font-size: 48px; font-weight: 800; color: #2dd4bf; margin-bottom: 8px; }
+    .msg { font-size: 16px; margin-bottom: 24px; }
+    .countdown { font-size: 14px; color: #6e7681; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <div class="title">404</div>
+    <div class="msg">페이지를 찾을 수 없습니다.</div>
+    <div class="countdown" id="c">5초 후 홈으로 이동합니다.</div>
+  </div>
+  <script>
+    sessionStorage.setItem('redirect', window.location.pathname + window.location.search)
+    var t = 5
+    var el = document.getElementById('c')
+    var iv = setInterval(function() {
+      t--
+      el.textContent = t + '초 후 홈으로 이동합니다.'
+      if (t <= 0) { clearInterval(iv); window.location.replace('/') }
+    }, 1000)
+  </script>
+</body>
+</html>
