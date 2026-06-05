@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate, useNavigate } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { Component, ReactNode, useEffect, useState } from 'react'
 import { publicClient } from './api/client'
@@ -85,17 +85,30 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { hasError: boole
   }
 }
 
+function SpaRedirectHandler() {
+  const navigate = useNavigate()
+  useEffect(() => {
+    const redirect = sessionStorage.getItem('redirect')
+    if (redirect && redirect !== '/') {
+      sessionStorage.removeItem('redirect')
+      navigate(redirect, { replace: true })
+    }
+  }, [navigate])
+  return null
+}
+
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
         <TokenRestorer>
+        <SpaRedirectHandler />
         <NotificationStreamProvider />
         <ErrorBoundary>
           <Routes>
             <Route path="/login" element={<LoginPage />} />
             <Route path="/oauth2/callback" element={<OAuthCallbackPage />} />
-            <Route path="/" element={<PrivateRoute><HomePage /></PrivateRoute>} />
+            <Route path="/" element={<HomePage />} />
             <Route path="/games/:gameId" element={<PrivateRoute><GameDetailPage /></PrivateRoute>} />
             <Route path="/chat" element={<PrivateRoute><ChatPage /></PrivateRoute>} />
             <Route path="/mypage" element={<PrivateRoute><MyPage /></PrivateRoute>} />
