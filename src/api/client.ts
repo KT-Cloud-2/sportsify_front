@@ -3,13 +3,13 @@ import { useAuthStore } from '../store/auth'
 
 // 인증이 필요 없는 공개 엔드포인트용 (토큰 주입 없음)
 export const publicClient = axios.create({
-    baseURL: '',
+    baseURL: import.meta.env.VITE_API_BASE_URL,
     headers: { 'Content-Type': 'application/json' },
 })
 
 // 인증이 필요한 엔드포인트용 (모든 요청에 Bearer 토큰 주입)
 export const client = axios.create({
-    baseURL: '',
+    baseURL: import.meta.env.VITE_API_BASE_URL,
     headers: { 'Content-Type': 'application/json' },
 })
 
