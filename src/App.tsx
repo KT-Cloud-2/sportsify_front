@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate, useNavigate } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, useNavigate } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { Component, ReactNode, useEffect, useState } from 'react'
 import { publicClient } from './api/client'
@@ -58,10 +58,6 @@ function TokenRestorer({ children }: { children: ReactNode }) {
   return <>{children}</>
 }
 
-function PrivateRoute({ children }: { children: ReactNode }) {
-  const accessToken = useAuthStore((s) => s.accessToken)
-  return accessToken ? <>{children}</> : <Navigate to="/login" replace />
-}
 
 function NotificationStreamProvider() {
   useNotificationStream()
@@ -111,14 +107,14 @@ export default function App() {
             <Route path="/logout" element={<LogoutPage />} />
             <Route path="/oauth2/callback" element={<OAuthCallbackPage />} />
             <Route path="/" element={<HomePage />} />
-            <Route path="/games/:gameId" element={<PrivateRoute><GameDetailPage /></PrivateRoute>} />
-            <Route path="/chat" element={<PrivateRoute><ChatPage /></PrivateRoute>} />
-            <Route path="/mypage" element={<PrivateRoute><MyPage /></PrivateRoute>} />
-            <Route path="/tickets" element={<PrivateRoute><TicketPage /></PrivateRoute>} />
-            <Route path="/payments" element={<Navigate to="/tickets" replace />} />
-            <Route path="/payment" element={<PrivateRoute><PaymentPage /></PrivateRoute>} />
-            <Route path="/checkout/success" element={<PrivateRoute><PaymentSuccessPage /></PrivateRoute>} />
-            <Route path="/checkout/fail" element={<PrivateRoute><PaymentFailPage /></PrivateRoute>} />
+            <Route path="/games/:gameId" element={<GameDetailPage />} />
+            <Route path="/chat" element={<ChatPage />} />
+            <Route path="/mypage" element={<MyPage />} />
+            <Route path="/tickets" element={<TicketPage />} />
+
+            <Route path="/payment" element={<PaymentPage />} />
+            <Route path="/checkout/success" element={<PaymentSuccessPage />} />
+            <Route path="/checkout/fail" element={<PaymentFailPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </ErrorBoundary>

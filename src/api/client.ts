@@ -46,6 +46,11 @@ client.interceptors.response.use(
         const original = error.config
         const status = error.response?.status
 
+        if (status === 403) {
+            window.location.href = '/login'
+            return Promise.reject(error)
+        }
+
         if (status !== 401 || original._retry) {
             if (error.response?.data?.message) {
                 return Promise.reject(new Error(error.response.data.message))

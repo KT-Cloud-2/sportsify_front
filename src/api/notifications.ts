@@ -38,4 +38,4 @@ export const toggleNotificationChannel = (channelId: number) =>
 
 // 백엔드 JwtAuthenticationFilter가 SSE 요청 시 ?token= 쿼리 파라미터를 지원
 export const getNotificationStreamUrl = (accessToken: string) =>
-  `/api/notifications/stream?token=${encodeURIComponent(accessToken)}`
+  `${import.meta.env.VITE_API_BASE_URL}/api/notifications/stream?token=${encodeURIComponent(accessToken)}`
