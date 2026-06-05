@@ -45,8 +45,7 @@ client.interceptors.response.use(
         const status = error.response?.status
 
         if (status === 403) {
-            window.location.href = '/login'
-            return Promise.reject(error)
+            return Promise.reject(new Error('접근 권한이 없습니다.'))
         }
 
         if (status !== 401 || original._retry) {
