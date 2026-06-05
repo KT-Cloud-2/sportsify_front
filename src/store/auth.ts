@@ -1,6 +1,22 @@
 import { create } from 'zustand'
 import { MemberResponse } from '../types/api'
 
+const REFRESH_COOKIE = 'refreshToken'
+const COOKIE_MAX_AGE = 60 * 60 * 24 * 14 // 14일
+
+function getCookie(name: string): string | null {
+  const match = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'))
+  return match ? decodeURIComponent(match[1]) : null
+}
+
+function setCookie(name: string, value: string) {
+  document.cookie = `${name}=${encodeURIComponent(value)}; max-age=${COOKIE_MAX_AGE}; path=/; SameSite=Strict`
+}
+
+function deleteCookie(name: string) {
+  document.cookie = `${name}=; max-age=0; path=/`
+}
+
 interface AuthState {
   accessToken: string | null
   refreshToken: string | null
@@ -10,19 +26,17 @@ interface AuthState {
   clear: () => void
 }
 
-// accessToken: 메모리에만 보관 (탭 종료 시 소멸, XSS 방어)
-// refreshToken: localStorage 유지 (새로고침 후 accessToken 재발급용)
 export const useAuthStore = create<AuthState>((set) => ({
   accessToken: null,
-  refreshToken: localStorage.getItem('refreshToken'),
+  refreshToken: getCookie(REFRESH_COOKIE),
   user: null,
   setTokens: (accessToken, refreshToken) => {
-    localStorage.setItem('refreshToken', refreshToken)
+    setCookie(REFRESH_COOKIE, refreshToken)
     set({ accessToken, refreshToken })
   },
   setUser: (user) => set({ user }),
   clear: () => {
-    localStorage.removeItem('refreshToken')
+    deleteCookie(REFRESH_COOKIE)
     set({ accessToken: null, refreshToken: null, user: null })
   },
 }))
