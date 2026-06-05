@@ -20,11 +20,19 @@ client.interceptors.request.use((config) => {
 let isRefreshing = false
 let refreshQueue: Array<(token: string) => void> = []
 
+const PUBLIC_PATHS = ['/', '/login', '/oauth2/callback']
+
+function redirectToLogin() {
+    if (!PUBLIC_PATHS.includes(window.location.pathname)) {
+        window.location.href = '/login'
+    }
+}
+
 export async function doRefresh(): Promise<string> {
     const { refreshToken, setTokens, clear } = useAuthStore.getState()
     if (!refreshToken) {
         clear()
-        window.location.href = '/login'
+        redirectToLogin()
         throw new Error('no refresh token')
     }
     try {
@@ -33,7 +41,7 @@ export async function doRefresh(): Promise<string> {
         return data.accessToken as string
     } catch {
         clear()
-        window.location.href = '/login'
+        redirectToLogin()
         throw new Error('refresh failed')
     }
 }
