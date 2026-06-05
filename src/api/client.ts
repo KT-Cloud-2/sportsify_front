@@ -20,7 +20,7 @@ client.interceptors.request.use((config) => {
 let isRefreshing = false
 let refreshQueue: Array<(token: string) => void> = []
 
-const PUBLIC_PATHS = ['/', '/login', '/oauth2/callback']
+const PUBLIC_PATHS = ['/', '/login', '/oauth2/callback', '/chat']
 
 function redirectToLogin() {
     if (!PUBLIC_PATHS.includes(window.location.pathname)) {
