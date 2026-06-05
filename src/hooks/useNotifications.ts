@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
-import { publicClient } from '../api/client'
+import { doRefresh } from '../api/client'
 import {
   fetchNotifications,
   markRead,
@@ -128,14 +128,9 @@ export const useToggleNotificationChannel = () => {
 }
 
 async function refreshAccessToken(): Promise<string | null> {
-  const { refreshToken, setTokens, clear } = useAuthStore.getState()
-  if (!refreshToken) return null
   try {
-    const { data } = await publicClient.post('/api/auth/token/refresh', { refreshToken })
-    setTokens(data.accessToken, data.refreshToken)
-    return data.accessToken as string
+    return await doRefresh()
   } catch {
-    clear()
     return null
   }
 }

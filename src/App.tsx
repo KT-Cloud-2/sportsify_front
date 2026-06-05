@@ -1,6 +1,6 @@
 import { BrowserRouter, Routes, Route, useNavigate } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { Component, ReactNode, useEffect, useState } from 'react'
+import { Component, ReactNode, useEffect } from 'react'
 import { publicClient } from './api/client'
 import { LoginPage } from './pages/LoginPage'
 import { OAuthCallbackPage } from './pages/OAuthCallbackPage'
@@ -16,7 +16,6 @@ import { NotFoundPage } from './pages/NotFoundPage'
 import { LogoutPage } from './pages/LogoutPage'
 import { useAuthStore } from './store/auth'
 import { useNotificationStream } from './hooks/useNotifications'
-import { startTokenRefreshTimer } from './api/client'
 import { C } from './styles/tokens'
 
 const queryClient = new QueryClient({
@@ -29,32 +28,14 @@ const queryClient = new QueryClient({
 // accessToken 만료는 axios interceptor가 자동 갱신 (5분 주기 무관)
 function TokenRestorer({ children }: { children: ReactNode }) {
   const { refreshToken, setTokens, clear } = useAuthStore()
-  const [ready, setReady] = useState(false)
 
   useEffect(() => {
-    if (!refreshToken) {
-      setReady(true)
-      return
-    }
+    if (!refreshToken) return
     publicClient.post('/api/auth/token/refresh', { refreshToken })
       .then(({ data }) => setTokens(data.accessToken, data.refreshToken))
-      .catch(() => {
-        clear()
-      })
-      .finally(() => setReady(true))
+      .catch(() => clear())
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const accessToken = useAuthStore((s) => s.accessToken)
-  useEffect(() => {
-    if (!accessToken) return
-    return startTokenRefreshTimer()
-  }, [accessToken])
-
-  if (!ready) return (
-    <div style={{ minHeight: '100vh', background: C.dark, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      <div style={{ color: C.fg4, fontSize: 14 }}>로딩 중...</div>
-    </div>
-  )
   return <>{children}</>
 }
 
