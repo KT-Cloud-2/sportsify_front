@@ -99,6 +99,17 @@ export function NavBar() {
 
           {/* 프로필 아바타 + 드롭다운 */}
           <div ref={profileRef} style={{ position: 'relative' }}>
+            {!accessToken ? (
+              <button
+                onClick={() => navigate('/login')}
+                style={{
+                  background: C.teal, color: C.deep, border: 'none', borderRadius: 9999,
+                  padding: '6px 16px', fontWeight: 700, fontSize: 13, cursor: 'pointer',
+                }}
+              >
+                로그인
+              </button>
+            ) : (
             <button
               onClick={() => setProfileOpen((v) => !v)}
               style={{
@@ -113,6 +124,7 @@ export function NavBar() {
             >
               {initial}
             </button>
+            )}
 
             {profileOpen && (
               <div style={{

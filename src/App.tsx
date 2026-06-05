@@ -13,6 +13,7 @@ import { PaymentPage } from './pages/PaymentPage'
 import { PaymentSuccessPage } from './pages/PaymentSuccessPage'
 import { PaymentFailPage } from './pages/PaymentFailPage'
 import { NotFoundPage } from './pages/NotFoundPage'
+import { LogoutPage } from './pages/LogoutPage'
 import { useAuthStore } from './store/auth'
 import { useNotificationStream } from './hooks/useNotifications'
 import { startTokenRefreshTimer } from './api/client'
@@ -107,6 +108,7 @@ export default function App() {
         <ErrorBoundary>
           <Routes>
             <Route path="/login" element={<LoginPage />} />
+            <Route path="/logout" element={<LogoutPage />} />
             <Route path="/oauth2/callback" element={<OAuthCallbackPage />} />
             <Route path="/" element={<HomePage />} />
             <Route path="/games/:gameId" element={<PrivateRoute><GameDetailPage /></PrivateRoute>} />
