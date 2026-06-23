@@ -234,3 +234,9 @@ cd /Users/kang/gitdir/kt_cloud/Sortsify && ./gradlew bootRun
 npm install && npm run dev
 # → http://localhost:3000
 ```
+
+이번 최종 프로젝트 시연 영상(알림)
+1. https://jhkoder.shop 접속
+2. 로그인
+3. (즉시/예약 알림 )
+4. 즉시 알림 발송됨 

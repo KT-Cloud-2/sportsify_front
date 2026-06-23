@@ -6,6 +6,7 @@ export const EVENT_LABEL: Record<NotificationEventType, string> = {
   GAME_START: '경기 시작',
   PAYMENT_COMPLETED: '결제 완료',
   CHAT_MENTION: '채팅 멘션',
+  CHAT_INVITED: '채팅 초대',
 }
 
 export const EVENT_ICON: Record<NotificationEventType, string> = {
@@ -13,6 +14,7 @@ export const EVENT_ICON: Record<NotificationEventType, string> = {
   GAME_START: '⚾',
   PAYMENT_COMPLETED: '✅',
   CHAT_MENTION: '💬',
+  CHAT_INVITED: '📩',
 }
 
 export const EVENT_COLOR: Record<NotificationEventType, string> = {
@@ -20,6 +22,7 @@ export const EVENT_COLOR: Record<NotificationEventType, string> = {
   GAME_START: '#F59E0B',
   PAYMENT_COMPLETED: '#3ECF8E',
   CHAT_MENTION: '#3B82F6',
+  CHAT_INVITED: '#8B5CF6',
 }
 
 // 새 이벤트 추가: NotificationEventType → PayloadSchemas → PAYLOAD_FORMATTERS 순서로 추가
@@ -52,6 +55,13 @@ const PayloadSchemas = {
     roomName:   z.string().optional(),
     senderName: z.string().optional(),
     message:    z.string().optional(),
+  }),
+
+  CHAT_INVITED: z.object({
+    roomId:   z.number().optional(),
+    roomName: z.string().optional(),
+    senderId: z.number().optional(),
+    message:  z.string().optional(),
   }),
 } satisfies Record<NotificationEventType, z.ZodObject<z.ZodRawShape>>
 
@@ -107,6 +117,19 @@ const PAYLOAD_FORMATTERS: { [T in NotificationEventType]: PayloadFormatter<T> } 
       if (senderName && message) return `${senderName}: ${message}`
       if (senderName) return `${senderName}님이 멘션했습니다`
       return '멘션 알림이 있습니다'
+    },
+    sub({ roomName, roomId }) {
+      if (roomName) return roomName
+      return roomId != null ? `채팅방 #${roomId}` : null
+    },
+    navPath({ roomId }) {
+      return roomId != null ? `/chat?roomId=${roomId}` : '/chat'
+    },
+  },
+
+  CHAT_INVITED: {
+    message({ roomName }) {
+      return roomName ? `${roomName}에 초대되었습니다` : '채팅방에 초대되었습니다'
     },
     sub({ roomName, roomId }) {
       if (roomName) return roomName

@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { C } from '../styles/tokens'
-import { useNotifications, useNotificationStream, requestBrowserNotificationPermission } from '../hooks/useNotifications'
+import { useNotifications, requestBrowserNotificationPermission } from '../hooks/useNotifications'
 import { NotificationDrawer } from './NotificationDrawer'
 import { useAuthStore } from '../store/auth'
 import { useMe } from '../hooks/useMembers'
@@ -22,8 +22,6 @@ export function NavBar() {
   const { data: notifications = [] } = useNotifications()
   const { data: me } = useMe()
   const { handleLogout } = useAuth()
-  useNotificationStream()
-
   useEffect(() => {
     if (!accessToken) return
     requestBrowserNotificationPermission()

@@ -143,50 +143,57 @@ export const useNotificationStream = () => {
   useEffect(() => {
     if (!accessToken) return
 
-    let es: EventSource
+    let es: EventSource | null = null
     let retryTimer: ReturnType<typeof setTimeout> | null = null
-    // Nginx 등 프록시의 idle 타임아웃(보통 60s) 전에 keepalive 전송
-    let heartbeatTimer: ReturnType<typeof setInterval> | null = null
     let retryDelay = 2000
     let destroyed = false
 
+    function closeEs() {
+      if (es) { es.close(); es = null }
+    }
+
     async function connect() {
       const token = useAuthStore.getState().accessToken
-      if (!token) return
+      if (!token || destroyed) return
 
-      es = new EventSource(getNotificationStreamUrl(token))
+      closeEs()
+      if (retryTimer) { clearTimeout(retryTimer); retryTimer = null }
 
-      es.addEventListener('notification', (e: MessageEvent) => {
+      const source = new EventSource(getNotificationStreamUrl(token))
+      es = source
+
+      source.addEventListener('notification', (e: MessageEvent) => {
         retryDelay = 2000
         try {
           const notification: NotificationResponse = JSON.parse(e.data as string)
-          // 재조회 없이 캐시에 직접 추가 → 즉시 UI 반영
-          qc.setQueryData<NotificationResponse[]>(
+          qc.setQueryData<PageNotificationResponse>(
             ['notifications', 0, 20],
-            (prev) => [notification, ...(prev ?? [])],
+            (prev) => {
+              const existing = prev?.content ?? []
+              if (existing.some((n) => n.id === notification.id)) return prev!
+              const content = [notification, ...existing]
+              const base: PageNotificationResponse = prev ?? {
+                content: [], totalElements: 0, totalPages: 1, numberOfElements: 0,
+                first: true, last: true, size: 20, number: 0, empty: true,
+              }
+              return { ...base, content, totalElements: base.totalElements + 1, numberOfElements: content.length, empty: false }
+            },
           )
           sendBrowserNotification(notification)
         } catch {
-          // malformed event — 재조회로 폴백
           qc.invalidateQueries({ queryKey: ['notifications'] })
         }
       })
 
-      // 백엔드 heartbeat 없음 — Nginx idle 타임아웃(60s) 전에 주기적으로 재연결
-      heartbeatTimer = setInterval(() => {
-        es.close()
-        connect()
-      }, 45_000)
-
-      es.onerror = () => {
-        es.close()
-        if (heartbeatTimer) clearInterval(heartbeatTimer)
-        if (destroyed) return
+      // 백엔드가 10초마다 ping을 보내므로 별도 heartbeat 불필요
+      // onerror 시에만 지수 백오프 재연결
+      source.onerror = () => {
+        if (destroyed) { closeEs(); return }
+        closeEs()
         retryTimer = setTimeout(async () => {
-          retryDelay = Math.min(retryDelay * 2, 30000)
-          // 토큰 만료로 끊겼을 수 있으므로 재연결 전 갱신 시도
+          retryDelay = Math.min(retryDelay * 2, 30_000)
           const fresh = await refreshAccessToken()
-          if (!fresh) return
+          if (!fresh || destroyed) return
           connect()
         }, retryDelay)
       }
@@ -197,8 +204,7 @@ export const useNotificationStream = () => {
     return () => {
       destroyed = true
       if (retryTimer) clearTimeout(retryTimer)
-      if (heartbeatTimer) clearInterval(heartbeatTimer)
-      es?.close()
+      closeEs()
     }
   }, [accessToken, qc])
 }
