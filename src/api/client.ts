@@ -46,11 +46,27 @@ export async function doRefresh(): Promise<string> {
     }
 }
 
+function handle503(status: number | undefined) {
+    if (status === 503) {
+        window.dispatchEvent(new Event('app:maintenance'))
+    }
+}
+
+publicClient.interceptors.response.use(
+    (res) => res,
+    (error) => {
+        handle503(error.response?.status)
+        return Promise.reject(error)
+    }
+)
+
 client.interceptors.response.use(
     (res) => res,
     async (error) => {
         const original = error.config
         const status = error.response?.status
+
+        handle503(status)
 
         if (status === 403) {
             return Promise.reject(new Error('접근 권한이 없습니다.'))

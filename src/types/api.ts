@@ -335,6 +335,7 @@ export type NotificationEventType =
   | 'GAME_START'
   | 'PAYMENT_COMPLETED'
   | 'CHAT_MENTION'
+  | 'CHAT_INVITED'
 
 export type NotificationChannelType = 'EMAIL' | 'MQTT' | 'SLACK'
 

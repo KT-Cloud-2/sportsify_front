@@ -1,8 +1,9 @@
 import { BrowserRouter, Routes, Route, useNavigate } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { Component, ReactNode, useEffect } from 'react'
+import { Component, ReactNode, useEffect, useState } from 'react'
 import { publicClient } from './api/client'
 import { LoginPage } from './pages/LoginPage'
+import { MaintenancePage } from './pages/MaintenancePage'
 import { OAuthCallbackPage } from './pages/OAuthCallbackPage'
 import { HomePage } from './pages/HomePage'
 import { GameDetailPage } from './pages/GameDetailPage'
@@ -75,10 +76,24 @@ function SpaRedirectHandler() {
   return null
 }
 
+function MaintenanceGuard({ children }: { children: ReactNode }) {
+  const [maintenance, setMaintenance] = useState(false)
+
+  useEffect(() => {
+    const handler = () => setMaintenance(true)
+    window.addEventListener('app:maintenance', handler)
+    return () => window.removeEventListener('app:maintenance', handler)
+  }, [])
+
+  if (maintenance) return <MaintenancePage />
+  return <>{children}</>
+}
+
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
+        <MaintenanceGuard>
         <TokenRestorer>
         <SpaRedirectHandler />
         <NotificationStreamProvider />
@@ -100,6 +115,7 @@ export default function App() {
           </Routes>
         </ErrorBoundary>
         </TokenRestorer>
+        </MaintenanceGuard>
       </BrowserRouter>
     </QueryClientProvider>
   )
