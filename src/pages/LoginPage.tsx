@@ -22,10 +22,10 @@ export function LoginPage() {
 
         <p style={{ textAlign: 'center', color: C.fg3, fontSize: 14, margin: 0 }}>소셜 계정으로 로그인하세요</p>
 
-        <a href={`${import.meta.env.VITE_API_BASE_URL}/oauth2/authorization/google`} style={{ textDecoration: 'none' }}>
+        <a href="/oauth2/authorization/google" style={{ textDecoration: 'none' }}>
           <Btn variant="ghost" style={{ width: '100%' }}>Google로 로그인</Btn>
         </a>
-        <a href={`${import.meta.env.VITE_API_BASE_URL}/oauth2/authorization/kakao`} style={{ textDecoration: 'none' }}>
+        <a href="/oauth2/authorization/kakao" style={{ textDecoration: 'none' }}>
           <Btn variant="ghost" style={{ width: '100%', background: '#FEE500', color: '#191919', border: 'none' }}>
             카카오로 로그인
           </Btn>

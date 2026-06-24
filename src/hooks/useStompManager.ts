@@ -16,12 +16,11 @@ import type {
 } from "../types/api";
 
 const WS_ORIGIN = window.location.origin.replace(/^http/, "ws");
-const WS_URL = `${WS_ORIGIN}/ws/chat/websocket`;
+const WS_URL = `${WS_ORIGIN}/ws/chat`;
 const READ_INTERVAL_MS = 5_000;
 
 interface SubscriptionMeta {
   mainSubId: string;
-  typingSubId: string;
   roomType: string;
 }
 
@@ -34,7 +33,6 @@ export interface StompManager {
 }
 
 export function useStompManager(selectedRoomId: number): StompManager {
-  const accessToken = useAuthStore((s) => s.accessToken);
   const qc = useQueryClient();
 
   const clientRef = useRef<Client | null>(null);
@@ -283,32 +281,30 @@ export function useStompManager(selectedRoomId: number): StompManager {
       `/topic/rooms/${roomId}`,
       (frame) => {
         try {
-          onRoomEventRef.current(roomId, JSON.parse(frame.body));
+          const parsed = JSON.parse(frame.body);
+          if (parsed.event === "TYPING") {
+            onTypingEventRef.current(roomId, parsed);
+          } else {
+            onRoomEventRef.current(roomId, parsed);
+          }
         } catch {}
       },
       headers,
     );
-    const typingSub = client.subscribe(
-      `/topic/rooms/${roomId}/typing`,
-      (frame) => {
-        try {
-          onTypingEventRef.current(roomId, JSON.parse(frame.body));
-        } catch {}
-      },
-    );
     subsRef.current.set(roomId, {
       mainSubId: mainSub.id,
-      typingSubId: typingSub.id,
       roomType,
     });
   };
 
   useEffect(() => {
-    if (!accessToken) return;
-
     const client = new Client({
       brokerURL: WS_URL,
-      connectHeaders: { Authorization: `Bearer ${accessToken}` },
+      beforeConnect: () => {
+        client.connectHeaders = {
+          Authorization: `Bearer ${useAuthStore.getState().accessToken ?? ""}`,
+        };
+      },
       reconnectDelay: 3_000,
       heartbeatIncoming: 10_000,
       heartbeatOutgoing: 10_000,
@@ -319,7 +315,6 @@ export function useStompManager(selectedRoomId: number): StompManager {
           doSubscribeRef.current(client, roomId, meta.roomType);
         }
 
-        // 현재 선택된 DIRECT 방에만 주기적 read receipt
         readTimerRef.current = setInterval(() => {
           if (!client.connected) return;
           sendReadReceiptRef.current(selectedRoomIdRef.current);
@@ -333,20 +328,33 @@ export function useStompManager(selectedRoomId: number): StompManager {
       },
     });
 
-    client.activate();
     clientRef.current = client;
 
+    // Activate/deactivate based on token presence without recreating the client
+    const unsubAuth = useAuthStore.subscribe((state, prev) => {
+      if (state.accessToken && !prev.accessToken) {
+        client.activate();
+      } else if (!state.accessToken && prev.accessToken) {
+        client.deactivate();
+      }
+    });
+
+    if (useAuthStore.getState().accessToken) {
+      client.activate();
+    }
+
     return () => {
+      unsubAuth();
       if (readTimerRef.current) clearInterval(readTimerRef.current);
       client.deactivate();
       clientRef.current = null;
     };
-  }, [accessToken]);
+  }, []);
 
   const subscribe = useCallback((roomId: number, roomType: string) => {
     const existing = subsRef.current.get(roomId);
     if (existing?.mainSubId) return;
-    subsRef.current.set(roomId, { mainSubId: "", typingSubId: "", roomType });
+    subsRef.current.set(roomId, { mainSubId: "", roomType });
     const client = clientRef.current;
     if (client?.connected) {
       doSubscribeRef.current(client, roomId, roomType);
@@ -359,7 +367,6 @@ export function useStompManager(selectedRoomId: number): StompManager {
     const client = clientRef.current;
     if (client?.connected && meta.mainSubId) {
       client.unsubscribe(meta.mainSubId);
-      client.unsubscribe(meta.typingSubId);
     }
     subsRef.current.delete(roomId);
   }, []);

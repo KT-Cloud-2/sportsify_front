@@ -6,6 +6,20 @@ export default defineConfig({
   server: {
     port: 3000,
     proxy: {
+      '/api/notifications/stream': {
+        target: 'http://localhost:8080',
+        changeOrigin: true,
+        configure: (proxy) => {
+          proxy.on('proxyRes', (proxyRes) => {
+            proxyRes.headers['cache-control'] = 'no-cache'
+            proxyRes.headers['x-accel-buffering'] = 'no'
+          })
+        },
+      },
+      '/api': {
+        target: 'http://localhost:8080',
+        changeOrigin: true,
+      },
       '/oauth2/authorization': {
         target: 'http://localhost:8080',
         changeOrigin: true,
@@ -15,7 +29,7 @@ export default defineConfig({
         changeOrigin: true,
       },
       '/ws': {
-        target: 'ws://localhost:8080',
+        target: 'http://localhost:8080',
         changeOrigin: true,
         ws: true,
       },
